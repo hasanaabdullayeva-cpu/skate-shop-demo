@@ -617,7 +617,7 @@
         </p>
         <div class="hero-buttons">
           <a href="#catalog" class="btn btn-primary">Katalogni ko‘rish</a>
-          <a id="directTgBtn" href="#" target="_blank" class="btn btn-outline">Savol berish (Telegram)</a>
+          <a id="directTgBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Savol berish (Telegram)</a>
         </div>
       </div>
 
@@ -733,7 +733,10 @@
 
   <script>
     const TELEGRAM_USERNAME = "Nasah_web";
+    const ASSET_VERSION = "20261221-2";
     const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1547447134-cd3f5c716030?auto=format&fit=crop&w=700&q=80";
+
+    const withVer = (src) => src.startsWith("./") ? `${src}?v=${ASSET_VERSION}` : src;
 
     const products = [
       { id: 1, category: "decks", deckTier: "budget", tierLabel: "1. Eng arzon", tagClass: "", brand: "Start Line", name: "Basic Maple Deck v1", spec: "8.0\" • Faqat taxta • Boshlovchilar uchun", price: 250000, image: "./images/deck-arzon.jpg" },
@@ -799,9 +802,9 @@
       if (!p) return;
 
       const lbImg = document.getElementById("lbImg");
-      lbImg.src = p.image;
+      lbImg.onerror = () => { lbImg.onerror = null; lbImg.src = FALLBACK_IMAGE; };
+      lbImg.src = withVer(p.image);
       lbImg.alt = p.name;
-      lbImg.onerror = () => { lbImg.src = FALLBACK_IMAGE; };
 
       document.getElementById("lbTier").textContent = p.tierLabel;
       document.getElementById("lbBrand").textContent = p.brand;
@@ -843,7 +846,7 @@
       grid.innerHTML = filtered.map(p => `
         <article class="card">
           <div class="card-img" onclick="openLightbox(${p.id})" title="Katta ko‘rish uchun bosing">
-            <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='${FALLBACK_IMAGE}'" />
+            <img src="${withVer(p.image)}" alt="${p.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'" />
             <span class="tier-tag ${p.tagClass}">${p.tierLabel}</span>
             <span class="zoom-hint">Kattalashtirish</span>
           </div>
@@ -931,7 +934,7 @@
 
     function orderCartTelegram() {
       if (cart.size === 0) {
-        window.open(`https://t.me/${TELEGRAM_USERNAME}`, "_blank");
+        window.open(`https://t.me/${TELEGRAM_USERNAME}`, "_blank", "noopener,noreferrer");
         return;
       }
 
@@ -956,7 +959,7 @@
         `Jami: ${formatPrice(total)}`;
 
       const url = `https://t.me/${TELEGRAM_USERNAME}?text=${encodeURIComponent(text)}`;
-      window.open(url, "_blank");
+      window.open(url, "_blank", "noopener,noreferrer");
     }
 
     document.querySelectorAll("#mainFilterBar .filter-btn").forEach(btn => {
